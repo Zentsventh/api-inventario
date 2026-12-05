@@ -1,40 +1,44 @@
-# API Inventario · Laboratorio 13 (Ubuntu Server + MySQL)
+# API Inventario · Laboratorio 13
 
-Backend REST desarrollado en **Node.js + Express + MySQL (`mysql2`)** preparado para desplegarse en **Ubuntu Server 22.04 / 24.04** sobre VirtualBox (Adaptador Puente) y consumirse desde Postman y Android (**Retrofit**).
+API REST de inventario con Node.js, Express y MySQL. Puede desplegarse en Railway o en Ubuntu Server.
 
-## Despliegue rápido en Ubuntu Server
+## Despliegue en Railway
+
+1. Crea un proyecto Railway y añade un servicio **MySQL**.
+2. Añade un servicio desde el repositorio `Zentsventh/api-inventario`, rama `main`.
+3. Configura en el servicio de la API estas variables, usando referencias al servicio MySQL de Railway:
+
+   ```env
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   ```
+
+   Sustituye `MySQL` por el nombre exacto del servicio de base de datos si lo cambiaste. Railway proporciona `PORT` automáticamente.
+4. El comando `npm start` crea la tabla `producto`, inserta los seis productos iniciales si está vacía e inicia la API.
+5. Genera un dominio público para el servicio de la API. La ruta de salud es `/` y el listado es `/api/productos`.
+
+La configuración también reconoce directamente las variables nativas `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD` y `MYSQLDATABASE`.
+
+## Desarrollo local o Ubuntu
 
 ```bash
-# 1. Instalar dependencias del sistema
-sudo apt update && sudo apt install -y nodejs npm mysql-server git
-sudo systemctl enable --now mysql
-
-# 2. Clonar repositorio e instalar paquetes
-git clone URL_DE_TU_REPOSITORIO api-inventario
-cd api-inventario
 npm install
-
-# 3. Configurar MySQL (crea bd_inventario, usuario 'inventario', tabla 'producto' y datos iniciales)
-sudo mysql < sql/ubuntu_setup.sql
-
-# 4. Crear archivo .env
 cp .env.example .env
-
-# 5. Abrir puerto 3000 en UFW y ejecutar con PM2
-sudo ufw allow OpenSSH
-sudo ufw allow 3000/tcp
-sudo npm install -g pm2
-pm2 start app.js --name api-inventario
-pm2 save
+npm start
 ```
 
-## Endpoints disponibles
+El usuario configurado en MySQL debe tener permisos para crear tablas e insertar filas en la base indicada. `npm start` prepara el esquema de forma idempotente antes de iniciar Express.
+
+## Endpoints
 
 | Método | Endpoint | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/productos` | Lista productos (acepta `?buscar=texto`) |
-| `GET` | `/api/productos/stock-bajo` | Lista productos con `stock_actual <= stock_minimo` |
-| `POST` | `/api/productos` | Registra un nuevo producto |
-| `PUT` | `/api/productos/:id` | Actualiza datos y precios de un producto |
-| `PATCH` | `/api/productos/:id/stock` | Actualiza únicamente `stock_actual` |
+| --- | --- | --- |
+| `GET` | `/api/productos` | Lista productos y acepta `?buscar=texto` |
+| `GET` | `/api/productos/stock-bajo` | Productos con stock actual menor o igual al mínimo |
+| `POST` | `/api/productos` | Registra un producto |
+| `PUT` | `/api/productos/:id` | Actualiza un producto |
+| `PATCH` | `/api/productos/:id/stock` | Actualiza el stock |
 | `DELETE` | `/api/productos/:id` | Elimina un producto |

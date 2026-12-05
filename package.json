@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "API REST de inventario Node.js + MySQL para el Laboratorio 13 (Ubuntu Server)",
-  "scripts": { "start": "node app.js", "dev": "node --watch app.js", "test": "node --test" },
+  "scripts": { "start": "node scripts/init-db.js && node app.js", "start:api": "node app.js", "dev": "node --watch app.js", "test": "node --test" },
   "dependencies": { "cors": "^2.8.5", "dotenv": "^16.4.5", "express": "^4.21.2", "mysql2": "^3.12.0" }
 }
